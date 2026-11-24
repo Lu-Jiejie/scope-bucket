@@ -1,0 +1,30 @@
+{
+    "version": "2.4.1",
+    "description": "Peer-to-peer game save sync for every game you own",
+    "homepage": "https://opensave.org",
+    "license": "MIT",
+    "suggest": {
+        "WebView2": "extras/webview2"
+    },
+    "url": "https://github.com/Liquid-co/OpenSave/releases/download/v2.4.1/OpenSave.exe",
+    "hash": "701f50194b6422bdee857d4c6cfd4c73824379c79772fea26d215af618412cec",
+    "pre_install": [
+        "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Setup -Paths \"$env:USERPROFILE\\.opensave\", \"$env:APPDATA\\OpenSave.exe => AppData\\Roaming\\OpenSave.exe\""
+    ],
+    "pre_uninstall": [
+        "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Teardown"
+    ],
+    "bin": "OpenSave.exe",
+    "shortcuts": [
+        [
+            "OpenSave.exe",
+            "OpenSave"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/Liquid-co/OpenSave"
+    },
+    "autoupdate": {
+        "url": "https://github.com/Liquid-co/OpenSave/releases/download/v$version/OpenSave.exe"
+    }
+}
