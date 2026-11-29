@@ -14,11 +14,14 @@
         "The virtual display driver is installed automatically by post_install when Scoop runs elevated; from a normal shell the install only warns and you have to run \"$dir\\scripts\\install-vdd.bat\" as administrator.",
         "Firewall rules and the gamepad driver are not touched by Scoop: run \"scripts\\add-firewall-rule.bat\" and \"scripts\\install-gamepad.bat\" as administrator (or \"install_portable.bat\" for the whole setup).",
         "Config, apps.json and pairing state are kept in \"$persist_dir\\config\".",
-        "The shortcut starts Sunshine without a console window; use the panel's tray icon to manage it."
+        "The shortcut starts Sunshine without a console window; use the panel's tray icon to manage it.",
+        "Sunshine resolves its assets relative to the working directory, so \"sunshine\" runs through a wrapper that changes into the install directory. Running sunshine.exe from elsewhere fails with \"Failed to apply config: cannot copy file: assets/apps.json\"."
     ],
     "pre_install": [
-        "$vbs = 'CreateObject(\"WScript.Shell\").Run \"' + \"$dir\\sunshine.exe\" + '\", 0, False'",
+        "$vbs = 'Set sh = CreateObject(\"WScript.Shell\")' + [Environment]::NewLine + 'sh.CurrentDirectory = \"' + \"$dir\" + '\"' + [Environment]::NewLine + 'sh.Run \"\"\"' + \"$dir\\sunshine.exe\" + '\"\"\", 0, False'",
         "Set-Content -LiteralPath \"$dir\\start_sunshine.vbs\" -Value $vbs -Encoding ascii",
+        "$bat = '@echo off', 'pushd \"%~dp0\"', 'sunshine.exe %*', 'set \"_rc=%ERRORLEVEL%\"', 'popd', 'exit /b %_rc%'",
+        "Set-Content -LiteralPath \"$dir\\sunshine.bat\" -Value $bat -Encoding ascii",
         "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Setup -Paths \"$env:LOCALAPPDATA\\Sunshine => AppData\\Local\\Sunshine\""
     ],
     "post_install": [
@@ -29,7 +32,12 @@
         "else { Write-Host 'Virtual display driver not installed: it needs administrator rights.' -ForegroundColor Yellow; Write-Host \"Run '$dir\\scripts\\install-vdd.bat' from an elevated shell to install it.\" -ForegroundColor Yellow }"
     ],
     "pre_uninstall": "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Teardown",
-    "bin": "sunshine.exe",
+    "bin": [
+        [
+            "sunshine.bat",
+            "sunshine"
+        ]
+    ],
     "shortcuts": [
         [
             "start_sunshine.vbs",
