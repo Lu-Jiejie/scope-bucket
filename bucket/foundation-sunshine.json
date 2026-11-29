@@ -14,7 +14,7 @@
         "The virtual display driver is installed automatically by post_install when Scoop runs elevated; from a normal shell the install only warns and you have to run \"$dir\\scripts\\install-vdd.bat\" as administrator.",
         "Firewall rules and the gamepad driver are not touched by Scoop: run \"scripts\\add-firewall-rule.bat\" and \"scripts\\install-gamepad.bat\" as administrator (or \"install_portable.bat\" for the whole setup).",
         "Config, apps.json and pairing state are kept in \"$persist_dir\\config\".",
-        "The shortcut starts Sunshine without a console window; use the panel's tray icon to manage it.",
+        "\"Sunshine\" starts the host without a console window and lives in the tray; \"Sunshine Panel\" opens the Foundation Panel desktop app, which also starts the host when it is not running.",
         "Sunshine resolves its assets relative to the working directory, so \"sunshine\" runs through a wrapper that changes into the install directory. Running sunshine.exe from elsewhere fails with \"Failed to apply config: cannot copy file: assets/apps.json\"."
     ],
     "pre_install": [
@@ -42,6 +42,10 @@
         [
             "start_sunshine.vbs",
             "Sunshine"
+        ],
+        [
+            "assets\\gui\\sunshine-gui.exe",
+            "Sunshine Panel"
         ]
     ],
     "persist": "config",
