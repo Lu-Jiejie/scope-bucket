@@ -11,27 +11,33 @@
         }
     },
     "notes": [
-        "The virtual display driver is installed automatically by post_install when Scoop runs elevated; from a normal shell the install only warns and you have to run \"$dir\\scripts\\install-vdd.bat\" as administrator.",
-        "Firewall rules and the gamepad driver are not touched by Scoop: run \"scripts\\add-firewall-rule.bat\" and \"scripts\\install-gamepad.bat\" as administrator (or \"install_portable.bat\" for the whole setup).",
-        "Config, apps.json and pairing state are kept in \"$persist_dir\\config\".",
-        "\"Sunshine\" starts the host without a console window and lives in the tray; \"Sunshine Panel\" opens the Foundation Panel desktop app, which also starts the host when it is not running.",
-        "Sunshine resolves its assets relative to the working directory, so \"sunshine\" runs through a wrapper that changes into the install directory. Running sunshine.exe from elsewhere fails with \"Failed to apply config: cannot copy file: assets/apps.json\"."
+        "The host has to run as the \"SunshineService\" Windows service: the virtual display driver's control interface is administrator-only, so a user-level sunshine.exe reports the VDD as unreachable and streaming fails with VDD_DRIVER_UNREACHABLE.",
+        "post_install registers the service and enables automatic start when Scoop runs elevated; from a normal shell it only prints the commands. Control it with \"net start SunshineService\" / \"net stop SunshineService\", and stop it before \"scoop update\" so the running executable can be replaced.",
+        "The virtual display driver is installed by post_install when Scoop runs elevated. Firewall rules and the gamepad driver stay manual: run \"scripts\\add-firewall-rule.bat\" and \"scripts\\install-gamepad.bat\" as administrator.",
+        "\"Sunshine Panel\" opens the Foundation Panel desktop app, which attaches to the running service. Config, apps.json and pairing state live in \"$persist_dir\\config\".",
+        "The \"sunshine\" shim changes into the install directory before starting, because the host resolves its assets relative to the working directory. Do not run it while the service is running."
     ],
     "pre_install": [
-        "$vbs = 'Set sh = CreateObject(\"WScript.Shell\")' + [Environment]::NewLine + 'sh.CurrentDirectory = \"' + \"$dir\" + '\"' + [Environment]::NewLine + 'sh.Run \"\"\"' + \"$dir\\sunshine.exe\" + '\"\"\", 0, False'",
-        "Set-Content -LiteralPath \"$dir\\start_sunshine.vbs\" -Value $vbs -Encoding ascii",
         "$bat = '@echo off', 'pushd \"%~dp0\"', 'sunshine.exe %*', 'set \"_rc=%ERRORLEVEL%\"', 'popd', 'exit /b %_rc%'",
         "Set-Content -LiteralPath \"$dir\\sunshine.bat\" -Value $bat -Encoding ascii",
         "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Setup -Paths \"$env:LOCALAPPDATA\\Sunshine => AppData\\Local\\Sunshine\""
     ],
     "post_install": [
-        "$vddKey = 'HKLM:\\SOFTWARE\\ZakoTech\\ZakoDisplayAdapter'",
         "$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+        "$vddKey = 'HKLM:\\SOFTWARE\\ZakoTech\\ZakoDisplayAdapter'",
         "if (Test-Path $vddKey) { Write-Host 'Virtual display driver already installed.' }",
         "elseif ($isAdmin) { Write-Host 'Installing the virtual display driver...'; & \"$dir\\scripts\\install-vdd.bat\"; if ($LASTEXITCODE -ne 0) { Write-Host \"Virtual display driver install failed (exit $LASTEXITCODE). Run '$dir\\scripts\\install-vdd.bat' as administrator.\" -ForegroundColor Yellow } }",
-        "else { Write-Host 'Virtual display driver not installed: it needs administrator rights.' -ForegroundColor Yellow; Write-Host \"Run '$dir\\scripts\\install-vdd.bat' from an elevated shell to install it.\" -ForegroundColor Yellow }"
+        "else { Write-Host 'Virtual display driver not installed: it needs administrator rights.' -ForegroundColor Yellow; Write-Host \"Run '$dir\\scripts\\install-vdd.bat' from an elevated shell to install it.\" -ForegroundColor Yellow }",
+        "if (Get-Service SunshineService -ErrorAction SilentlyContinue) { Write-Host 'SunshineService already registered.' }",
+        "elseif ($isAdmin) { Write-Host 'Registering SunshineService...'; & \"$dir\\scripts\\install-service.bat\"; if ($LASTEXITCODE -eq 0) { & \"$dir\\scripts\\autostart-service.bat\" } else { Write-Host \"SunshineService registration failed (exit $LASTEXITCODE). Run '$dir\\scripts\\install-service.bat' as administrator.\" -ForegroundColor Yellow } }",
+        "else { Write-Host 'SunshineService not registered: the host needs administrator rights for the virtual display.' -ForegroundColor Yellow; Write-Host \"Run '$dir\\scripts\\install-service.bat' then '$dir\\scripts\\autostart-service.bat' from an elevated shell.\" -ForegroundColor Yellow }"
     ],
-    "pre_uninstall": "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Teardown",
+    "pre_uninstall": [
+        "$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+        "if (Get-Service SunshineService -ErrorAction SilentlyContinue) { if ($isAdmin) { & \"$dir\\scripts\\uninstall-service.bat\" } else { Write-Host 'SunshineService is still registered: stop and delete it with an elevated' -ForegroundColor Yellow; Write-Host \"'$dir\\scripts\\uninstall-service.bat' before uninstalling.\" -ForegroundColor Yellow } }",
+        "Get-Process sunshine, sunshine-gui -ErrorAction SilentlyContinue | Stop-Process -Force",
+        "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Teardown"
+    ],
     "bin": [
         [
             "sunshine.bat",
@@ -39,10 +45,6 @@
         ]
     ],
     "shortcuts": [
-        [
-            "start_sunshine.vbs",
-            "Sunshine"
-        ],
         [
             "assets\\gui\\sunshine-gui.exe",
             "Sunshine Panel"
