@@ -1,0 +1,51 @@
+{
+    "version": "2026.1125.34136",
+    "description": "Game stream host for Moonlight with HDR, virtual display and a control panel (Foundation Sunshine fork)",
+    "homepage": "https://github.com/AlkaidLab/foundation-sunshine",
+    "license": "GPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/AlkaidLab/foundation-sunshine/releases/download/v2026.1125.34136.%E6%9D%82%E9%B1%BC/Sunshine.v2026.1125.Portable-x64.zip",
+            "hash": "cf885bc39b2ef25a55be778ec1b88bdc2503f94b32460c78022827769c9cd2ce",
+            "extract_dir": "Sunshine"
+        }
+    },
+    "notes": [
+        "The virtual display driver is installed automatically by post_install when Scoop runs elevated; from a normal shell the install only warns and you have to run \"$dir\\scripts\\install-vdd.bat\" as administrator.",
+        "Firewall rules and the gamepad driver are not touched by Scoop: run \"scripts\\add-firewall-rule.bat\" and \"scripts\\install-gamepad.bat\" as administrator (or \"install_portable.bat\" for the whole setup).",
+        "Config, apps.json and pairing state are kept in \"$persist_dir\\config\".",
+        "The shortcut starts Sunshine without a console window; use the panel's tray icon to manage it."
+    ],
+    "pre_install": [
+        "$vbs = 'CreateObject(\"WScript.Shell\").Run \"' + \"$dir\\sunshine.exe\" + '\", 0, False'",
+        "Set-Content -LiteralPath \"$dir\\start_sunshine.vbs\" -Value $vbs -Encoding ascii",
+        "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Setup -Paths \"$env:LOCALAPPDATA\\Sunshine => AppData\\Local\\Sunshine\""
+    ],
+    "post_install": [
+        "$vddKey = 'HKLM:\\SOFTWARE\\ZakoTech\\ZakoDisplayAdapter'",
+        "$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+        "if (Test-Path $vddKey) { Write-Host 'Virtual display driver already installed.' }",
+        "elseif ($isAdmin) { Write-Host 'Installing the virtual display driver...'; & \"$dir\\scripts\\install-vdd.bat\"; if ($LASTEXITCODE -ne 0) { Write-Host \"Virtual display driver install failed (exit $LASTEXITCODE). Run '$dir\\scripts\\install-vdd.bat' as administrator.\" -ForegroundColor Yellow } }",
+        "else { Write-Host 'Virtual display driver not installed: it needs administrator rights.' -ForegroundColor Yellow; Write-Host \"Run '$dir\\scripts\\install-vdd.bat' from an elevated shell to install it.\" -ForegroundColor Yellow }"
+    ],
+    "pre_uninstall": "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Teardown",
+    "bin": "sunshine.exe",
+    "shortcuts": [
+        [
+            "start_sunshine.vbs",
+            "Sunshine"
+        ]
+    ],
+    "persist": "config",
+    "checkver": {
+        "github": "https://github.com/AlkaidLab/foundation-sunshine",
+        "regex": "v(\\d+\\.\\d+\\.\\d+)\\."
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/AlkaidLab/foundation-sunshine/releases/download/v$version.%E6%9D%82%E9%B1%BC/Sunshine.v$majorVersion.$minorVersion.Portable-x64.zip"
+            }
+        }
+    }
+}
