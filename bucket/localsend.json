@@ -30,17 +30,16 @@
         "$exe = \"$dir\\localsend_app.exe\"",
         "$cmd = ('\"{0}\" \"%1\"' -f $exe)",
         "foreach ($cls in '*', 'Directory') {",
-        "    $verb = \"HKCU:\\Software\\Classes\\$cls\\shell\\LocalSend\"",
-        "    New-Item -Path \"$verb\\command\" -Force | Out-Null",
-        "    New-ItemProperty -Path $verb -Name '(default)' -Value '用 LocalSend 发送' -Force | Out-Null",
-        "    New-ItemProperty -Path $verb -Name 'Icon' -Value \"$exe,0\" -Force | Out-Null",
-        "    New-ItemProperty -Path $verb -Name 'MultiSelectModel' -Value 'Player' -Force | Out-Null",
-        "    New-ItemProperty -Path \"$verb\\command\" -Name '(default)' -Value $cmd -Force | Out-Null",
+        "    $verb = \"HKCU\\Software\\Classes\\$cls\\shell\\LocalSend\"",
+        "    & reg add $verb /ve /d '用 LocalSend 发送' /f | Out-Null",
+        "    & reg add $verb /v Icon /d \"$exe,0\" /f | Out-Null",
+        "    & reg add $verb /v MultiSelectModel /d Player /f | Out-Null",
+        "    & reg add \"$verb\\command\" /ve /d $cmd /f | Out-Null",
         "}"
     ],
     "pre_uninstall": [
         "foreach ($cls in '*', 'Directory') {",
-        "    Remove-Item -LiteralPath \"HKCU:\\Software\\Classes\\$cls\\shell\\LocalSend\" -Recurse -Force -ErrorAction SilentlyContinue",
+        "    & reg delete \"HKCU\\Software\\Classes\\$cls\\shell\\LocalSend\" /f 2>&1 | Out-Null",
         "}"
     ],
     "notes": "Right-click any file, folder or multi-selection -> \"Show more options\" on Windows 11 -> \"用 LocalSend 发送\".",
