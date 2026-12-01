@@ -1,0 +1,60 @@
+{
+    "version": "1.19.0",
+    "description": "Share files to nearby devices. An open source cross-platform alternative to AirDrop.",
+    "homepage": "https://localsend.org/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-windows-x86-64.zip",
+            "hash": "1b131a225e30bb46c7b4ffee23577716b2d0605108aded27899375033ff69abc"
+        },
+        "arm64": {
+            "url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-windows-arm-64.zip",
+            "hash": "581f4daa9bc2a8ae1015abd0090d0b3f434a805ce7bf578eae67265866678309"
+        }
+    },
+    "bin": [
+        [
+            "localsend_app.exe",
+            "localsend"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "localsend_app.exe",
+            "LocalSend"
+        ]
+    ],
+    "persist": "settings.json",
+    "post_install": [
+        "$exe = \"$dir\\localsend_app.exe\"",
+        "$cmd = ('\"{0}\" \"%1\"' -f $exe)",
+        "foreach ($cls in '*', 'Directory') {",
+        "    $verb = \"HKCU:\\Software\\Classes\\$cls\\shell\\LocalSend\"",
+        "    New-Item -Path \"$verb\\command\" -Force | Out-Null",
+        "    New-ItemProperty -Path $verb -Name '(default)' -Value '用 LocalSend 发送' -Force | Out-Null",
+        "    New-ItemProperty -Path $verb -Name 'Icon' -Value \"$exe,0\" -Force | Out-Null",
+        "    New-ItemProperty -Path $verb -Name 'MultiSelectModel' -Value 'Player' -Force | Out-Null",
+        "    New-ItemProperty -Path \"$verb\\command\" -Name '(default)' -Value $cmd -Force | Out-Null",
+        "}"
+    ],
+    "pre_uninstall": [
+        "foreach ($cls in '*', 'Directory') {",
+        "    Remove-Item -LiteralPath \"HKCU:\\Software\\Classes\\$cls\\shell\\LocalSend\" -Recurse -Force -ErrorAction SilentlyContinue",
+        "}"
+    ],
+    "notes": "Right-click any file, folder or multi-selection -> \"Show more options\" on Windows 11 -> \"用 LocalSend 发送\".",
+    "checkver": {
+        "github": "https://github.com/localsend/localsend"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/localsend/localsend/releases/download/v$version/LocalSend-$version-windows-x86-64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/localsend/localsend/releases/download/v$version/LocalSend-$version-windows-arm-64.zip"
+            }
+        }
+    }
+}
