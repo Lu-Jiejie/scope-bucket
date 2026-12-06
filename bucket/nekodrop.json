@@ -21,7 +21,9 @@
     },
     "pre_install": [
         "$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
-        "if (!$isAdmin) { abort 'nekodrop takes the Wi-Fi card over and registers a Windows service with a kernel driver, so Scoop must run elevated: retry from an administrator PowerShell or with --global. Nothing was changed.' }"
+        "if (!$isAdmin) { abort 'nekodrop takes the Wi-Fi card over and registers a Windows service with a kernel driver, so Scoop must run elevated: retry from an administrator PowerShell or with --global. Nothing was changed.' }",
+        "# Scoop makes the shims and shortcuts before post_install, so the entry points have to be in place already.",
+        "Copy-Item \"$dir\\stage\\nekodrop.exe\", \"$dir\\stage\\restore.cmd\", \"$dir\\stage\\report.cmd\" $dir -Force"
     ],
     "post_install": [
         "# install.ps1 copies its own folder into the target, so the payload has to stay in a subfolder.",
