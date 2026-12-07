@@ -1,10 +1,10 @@
 {
-    "version": "2026.12.02.090702",
+    "version": "2026.12.06.235234",
     "description": "Completions for argc, covering a wide range of CLI tools",
     "homepage": "https://github.com/sigoden/argc-completions",
     "license": "MIT",
     "url": "https://github.com/sigoden/argc-completions/archive/refs/heads/main.zip",
-    "hash": "5b409924a4d1e26f10cb4c15c72932cdb08545ca02c748dda87b91f99b4a29b8",
+    "hash": "3ca31828670a7f025333579d656600ead73650f5319bb27d1918473d859cdcd5",
     "env_set": {
         "ARGC_COMPLETIONS_ROOT": "$dir\\argc-completions-main",
         "ARGC_COMPLETIONS_PATH": "$dir\\argc-completions-main\\completions\\windows;$dir\\argc-completions-main\\completions"
