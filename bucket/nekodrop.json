@@ -1,5 +1,5 @@
 {
-    "version": "3.0.3",
+    "version": "3.1.4",
     "description": "AirDrop for Windows, served by the laptop's built-in Wi-Fi card",
     "homepage": "https://github.com/zheznanohana/nekodrop",
     "license": "GPL-2.0-only",
@@ -14,8 +14,8 @@
     "extract_to": "stage",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/zheznanohana/nekodrop/releases/download/v3.0.3/nekodrop-3.0.3-setup.exe",
-            "hash": "d9913e341f55b000e6ec698d773ff84a7cb3391fe3717a66024307d577424cdf",
+            "url": "https://github.com/zheznanohana/nekodrop/releases/download/v3.1.4/nekodrop-3.1.4-setup.exe",
+            "hash": "063cf4bf016d06003335f5991aeed0355efd20b99e8b6d796f0cf3941cdf1d3b",
             "extract_dir": "{tmp}\\nekodrop-stage"
         }
     },
