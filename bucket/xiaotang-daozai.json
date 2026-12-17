@@ -1,0 +1,38 @@
+{
+    "version": "0.6.77",
+    "description": "Windows desktop island that shows unread messages, lyrics, calendar and to-dos, weather, system performance, Bluetooth battery and AI quota",
+    "homepage": "https://github.com/Renly1994/xiaotang-daozai",
+    "license": "MIT",
+    "notes": [
+        "Settings, to-dos, local calendar, water log, clipboard history, shelf paths and cached lyrics live in \"%APPDATA%\\Daozai\"; e-mail and calendar passwords and API keys live in Windows Credential Manager. The folder is linked into the persist dir, so the data survives \"scoop update\" and stays behind after \"scoop uninstall\".",
+        "Turn off the built-in update check in Settings -> About and let Scoop handle versions: the in-app updater downloads the release zip into \"%LOCALAPPDATA%\\Daozai\\Updates\" and replaces daozai.exe inside the current version folder, so the manifest and the installed build drift apart.",
+        "The \"Launch at startup\" option records the full path of the running daozai.exe in \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Daozai\", which changes on every \"scoop update\": switch it off before updating and back on afterwards.",
+        "The program is not code signed, so Windows may warn about an unknown publisher; check the hash in this manifest. \"收集岛仔诊断.cmd\" in the install folder builds a diagnostics ZIP for bug reports."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Renly1994/xiaotang-daozai/releases/download/v0.6.77/Daozai-v0.6.77-windows-x64.zip",
+            "hash": "c4feae95b7595fdeb05edf330f12cb4df3747ab2bf8a742e85e3f224a13a0f0b",
+            "extract_dir": "Daozai-v0.6.77-windows-x64"
+        }
+    },
+    "pre_install": "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Setup -Paths \"$env:APPDATA\\Daozai\"",
+    "pre_uninstall": "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Teardown",
+    "shortcuts": [
+        [
+            "daozai.exe",
+            "Daozai"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/Renly1994/xiaotang-daozai"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Renly1994/xiaotang-daozai/releases/download/v$version/Daozai-v$version-windows-x64.zip",
+                "extract_dir": "Daozai-v$version-windows-x64"
+            }
+        }
+    }
+}
