@@ -1,0 +1,30 @@
+{
+    "version": "1.1.6",
+    "description": "Show the current input language and Caps Lock state as a colored dot beside the caret or mouse cursor",
+    "homepage": "https://github.com/HaujetZhao/IME-Indicator",
+    "license": "MIT",
+    "notes": [
+        "Settings live in \"config.toml\" next to the exe (tray -> 打开配置文件 / the settings window). The file is linked into the persist dir, so it survives \"scoop update\" and stays behind after \"scoop uninstall\".",
+        "Let Scoop handle versions: the in-app updater on the About page replaces IME-Indicator.exe inside the current version folder, so the manifest and the installed build drift apart.",
+        "The \"Run at startup\" toggle writes the full path of the running IME-Indicator.exe to \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\IME-Indicator\" (or a logon task named IME-Indicator when the app runs elevated), and that path changes on every \"scoop update\": switch it off before updating and back on afterwards.",
+        "The program is not code signed, so Windows may warn about an unknown publisher; check the hash in this manifest. It is single-instance: run \"ime-indicator\" again to bring the settings window back, and enabling \"[log] level\" writes \"latest.log\" next to the exe.",
+        "Input method tracking inside zed.exe / wezterm-gui.exe (\"[ime_comp] match\") unpacks \"imecomp_payload.dll\" next to the exe on first use."
+    ],
+    "url": "https://github.com/HaujetZhao/IME-Indicator/releases/download/v1.1.6/IME-Indicator.exe",
+    "hash": "90686ab3c8391c9393efd4b7901242db2b59960f03a53f59c62c535766b9223c",
+    "bin": "IME-Indicator.exe",
+    "shortcuts": [
+        [
+            "IME-Indicator.exe",
+            "IME Indicator"
+        ]
+    ],
+    "persist": "config.toml",
+    "pre_install": "if (!(Test-Path \"$persist_dir\\config.toml\")) { New-Item -ItemType File -Path \"$dir\\config.toml\" | Out-Null }",
+    "checkver": {
+        "github": "https://github.com/HaujetZhao/IME-Indicator"
+    },
+    "autoupdate": {
+        "url": "https://github.com/HaujetZhao/IME-Indicator/releases/download/v$version/IME-Indicator.exe"
+    }
+}
