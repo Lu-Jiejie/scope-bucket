@@ -1,5 +1,5 @@
 {
-    "version": "0.6.77",
+    "version": "0.6.78",
     "description": "Windows desktop island that shows unread messages, lyrics, calendar and to-dos, weather, system performance, Bluetooth battery and AI quota",
     "homepage": "https://github.com/Renly1994/xiaotang-daozai",
     "license": "MIT",
@@ -11,9 +11,9 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Renly1994/xiaotang-daozai/releases/download/v0.6.77/Daozai-v0.6.77-windows-x64.zip",
-            "hash": "c4feae95b7595fdeb05edf330f12cb4df3747ab2bf8a742e85e3f224a13a0f0b",
-            "extract_dir": "Daozai-v0.6.77-windows-x64"
+            "url": "https://github.com/Renly1994/xiaotang-daozai/releases/download/v0.6.78/Daozai-v0.6.78-windows-x64.zip",
+            "hash": "25fd4b0be0f50f7ee0d1ead4201e6f4ca5e2de4fea8ca18c1ea9194772110e60",
+            "extract_dir": "Daozai-v0.6.78-windows-x64"
         }
     },
     "pre_install": "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Setup -Paths \"$env:APPDATA\\Daozai\"",
