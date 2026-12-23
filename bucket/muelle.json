@@ -1,5 +1,5 @@
 {
-    "version": "0.1.48",
+    "version": "0.1.49",
     "description": "A lightweight, macOS-style dock for Windows 11, with glass visuals, smooth magnification, and Genie effect.",
     "homepage": "https://muelle.crafter.run",
     "license": "MIT",
@@ -11,8 +11,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/crafter-station/Muelle/releases/download/v0.1.48/Muelle_0.1.48_x64-setup.exe#/dl.7z",
-            "hash": "0517b8123abb85c1ad22588b75a7f2d5220d8cbdf49234af3505553562cd2037"
+            "url": "https://github.com/crafter-station/Muelle/releases/download/v0.1.49/Muelle_0.1.49_x64-setup.exe#/dl.7z",
+            "hash": "14a3eb9db6e06d25e170063a17e3d96031075ad04f96950a2015ad3de0a0d19a"
         }
     },
     "pre_install": [
