@@ -1,21 +1,17 @@
 {
-    "version": "1.3.4",
+    "version": "1.3.5",
     "description": "YunX（云析）官方 Windows 桌面端",
     "homepage": "https://github.com/tidain/YunX-Desktop",
     "license": "AGPL-3.0-only",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/tidain/YunX-Desktop/releases/download/v1.3.4/YunX-Desktop-setup-1.3.4.exe",
-            "hash": "905670552ae14183173bd5ba064bef3e181c564d5301c26ccf539843aaedde18"
+            "url": "https://github.com/tidain/YunX-Desktop/releases/download/v1.3.5/YunX-Desktop-setup-1.3.5.exe",
+            "hash": "e8b409db1596578ec607102cd809a33c1a2f6c6139ce890b3a6f157b6b6b6b65"
         }
     },
     "innosetup": true,
-    "pre_install": [
-        "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Setup -Paths \"$env:USERPROFILE\\.yunx-desktop => UserProfile\\.yunx-desktop\""
-    ],
-    "pre_uninstall": [
-        "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Teardown"
-    ],
+    "pre_install": "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Setup -Paths \"$env:USERPROFILE\\.yunx-desktop => UserProfile\\.yunx-desktop\"",
+    "pre_uninstall": "& \"$bucketsdir\\$bucket\\lib\\redirect.ps1\" -Teardown",
     "bin": "YunX-Desktop.exe",
     "shortcuts": [
         [
